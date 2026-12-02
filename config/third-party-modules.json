@@ -5,27 +5,27 @@
     "Pinned refs keep a rebuild reproducible -- bump them deliberately, not by accident."
   ],
   "node": {
-    "version": "22.23.3",
+    "version": "26.14.0",
     "dist": "https://nodejs.org/dist",
-    "_why": "Bundled into the package: Ubuntu 24.04, Debian 13 and Raspberry Pi OS ship a nodejs older than MagicMirror's >=22.21.1."
+    "_why": "Bundled into the package: Ubuntu 24.04, Debian 13 and Raspberry Pi OS ship a nodejs older than MagicMirror's >=22.22.2."
   },
   "magicmirror": {
-    "version": "2.37.0",
+    "version": "2.38.0",
     "repo": "https://github.com/MagicMirrorOrg/MagicMirror",
     "installPath": "/opt/MagicMirror"
   },
   "modules": [
     {
       "name": "MMM-CalendarExt3",
-      "version": "2.0.4",
+      "version": "2.4.0",
       "repo": "https://github.com/MMRIZE/MMM-CalendarExt3.git",
-      "ref": "v2.0.4"
+      "ref": "v2.4.0"
     },
     {
       "name": "MMM-CalendarExt3Agenda",
-      "version": "2.0.5",
+      "version": "2.1.1",
       "repo": "https://github.com/MMRIZE/MMM-CalendarExt3Agenda.git",
-      "ref": "v2.0.5"
+      "ref": "v2.1.1"
     }
   ],
   "unresolved": [

@@ -273,7 +273,7 @@ server will sit dark on purpose. `chronyc tracking` tells you whether that is
 what is happening.
 
 **The service will not start.** The journal says why. If you have pointed
-`SECONDBRAIN_NODE` at your own node, it has to be 22.21.1 or newer and not the
+`SECONDBRAIN_NODE` at your own node, it has to be 22.22.2 or newer and not the
 23.x line; remove the setting to go back to the bundled one.
 
 **Calendars are stale, or Now Playing is stuck on one song.** The server

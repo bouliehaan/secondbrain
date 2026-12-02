@@ -77,7 +77,7 @@ mkdir -p "$CACHE/mm"
 tar xzf "$TARBALL" -C "$CACHE/mm" --strip-components=1
 
 # engine-strict is off for the *build* only. MagicMirror pins node
-# ">=22.21.1 <23 || >=24" and refuses to install under anything else, which
+# ">=22.22.2 <23 || >=24" and refuses to install under anything else, which
 # would mean the package could only be built on a box running exactly the right
 # node. The dependencies are pure JavaScript, so the tree is identical either
 # way; what actually matters is the node at runtime, and secondbrain-server
@@ -229,7 +229,7 @@ find "$ROOT/opt/MagicMirror" -type d \
 echo "    removed"
 
 say "Bundling Node ${NODE_VERSION:=$(node -p 'require("./config/third-party-modules.json").node.version')}"
-# MagicMirror needs node >=22.21.1. Ubuntu 26.04 ships one; Ubuntu 24.04 (18),
+# MagicMirror needs node >=22.22.2. Ubuntu 26.04 ships one; Ubuntu 24.04 (18),
 # Debian 13 and Raspberry Pi OS (20) do not, so depending on the distribution's
 # nodejs made the documented one-line install fail on most of the machines a
 # wall display actually runs on. The official build, checked against its

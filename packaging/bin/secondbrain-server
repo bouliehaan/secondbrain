@@ -35,7 +35,7 @@ if [ -z "$NODE" ] || [ ! -x "$NODE" ]; then
     exit 1
 fi
 
-# MagicMirror 2.37 pins node ">=22.21.1 <23 || >=24" and the 23.x line is
+# MagicMirror 2.38 pins node ">=22.22.2 <23 || >=24" and the 23.x line is
 # excluded deliberately. Ubuntu's own nodejs does not satisfy this, which is why
 # this box has a tarball in /opt -- that pin is correct, not clutter.
 #
@@ -44,10 +44,10 @@ fi
 # journal. Better to say so on the way up.
 if ! "$NODE" -e '
     const [a, b, c] = process.versions.node.split(".").map(Number);
-    process.exit(((a === 22 && (b > 21 || (b === 21 && c >= 1))) || a >= 24) ? 0 : 1);
+    process.exit(((a === 22 && (b > 22 || (b === 22 && c >= 2))) || a >= 24) ? 0 : 1);
 ' 2>/dev/null; then
     echo "secondbrain: $NODE is $("$NODE" -v 2>/dev/null), which MagicMirror rejects." >&2
-    echo "It needs >=22.21.1 <23, or >=24. Point SECONDBRAIN_NODE at one in" >&2
+    echo "It needs >=22.22.2 <23, or >=24. Point SECONDBRAIN_NODE at one in" >&2
     echo "/etc/default/secondbrain." >&2
     exit 1
 fi
