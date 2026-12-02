@@ -122,14 +122,17 @@ node -e '
         git -c advice.detachedHead=false clone --quiet --depth 1 \
             --branch "$ref" "$repo" "$dir"
     fi
-    # Both modules import CX3_Shared/CX3_shared.mjs at runtime, and a plain
-    # clone leaves that submodule as an empty directory: the package installs,
-    # the module loads, and the month grid never draws. Run this every build,
-    # not only after a fresh clone, so a cache from before this step is fixed
-    # too. Shallow, the same as the parent, and GitHub serves the pinned SHA.
+    # Both modules import their shared library from CX3_Shared at runtime, and
+    # a plain clone leaves that submodule as an empty directory: the package
+    # installs, the module loads, and the month grid never draws. Run this every
+    # build, not only after a fresh clone, so a cache from before this step is
+    # fixed too. Shallow, the same as the parent, and GitHub serves the pinned SHA.
     git -C "$dir" submodule update --quiet --init --depth 1
-    if [ ! -f "$dir/CX3_Shared/CX3_shared.mjs" ]; then
-        echo "error: ${name}: CX3_Shared/CX3_shared.mjs is missing after checkout." >&2
+    # The file name has changed between releases (CX3_shared.mjs, then .js), so
+    # check for the one this release's module actually imports.
+    shared=$(grep -o 'CX3_Shared/CX3_shared\.m\?js' "$dir/$name.js" | head -n1)
+    if [ -z "$shared" ] || [ ! -f "$dir/$shared" ]; then
+        echo "error: ${name}: ${shared:-its CX3_Shared library} is missing after checkout." >&2
         echo "       The module imports it at runtime; without it the calendar" >&2
         echo "       never renders, so this package must not be built." >&2
         exit 1
