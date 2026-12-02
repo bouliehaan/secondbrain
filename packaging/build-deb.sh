@@ -231,15 +231,15 @@ find "$ROOT/opt/MagicMirror" -type d \
     -exec rm -rf {} + 2>/dev/null || true
 echo "    removed"
 
-say "Bundling Node ${NODE_VERSION:=$(node -p 'require("./config/third-party-modules.json").node.version')}"
+NODE_VERSION="${NODE_VERSION:-$(node -p 'require("./config/third-party-modules.json").node.version')}"
+NODE_VERSION_ARMHF="${NODE_VERSION_ARMHF:-$(node -p 'require("./config/third-party-modules.json").node.armhfVersion')}"
+say "Bundling Node ${NODE_VERSION} (armhf: ${NODE_VERSION_ARMHF})"
 # MagicMirror needs node >=22.22.2. Ubuntu 26.04 ships one; Ubuntu 24.04 (18),
 # Debian 13 and Raspberry Pi OS (20) do not, so depending on the distribution's
 # nodejs made the documented one-line install fail on most of the machines a
 # wall display actually runs on. The official build, checked against its
 # published SHA-256, goes in /usr/lib/$PKG/node and secondbrain-server prefers it.
 NODE_DIST="$(node -p 'require("./config/third-party-modules.json").node.dist')"
-curl -fsSL --retry 3 -o "$CACHE/node-SHASUMS256-${NODE_VERSION}.txt" \
-    "${NODE_DIST}/v${NODE_VERSION}/SHASUMS256.txt"
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 node_arch() {
     case "$1" in
@@ -258,11 +258,16 @@ CONFFILES='/etc/default/secondbrain
 
 for arch in $ARCHES; do
     say "Building ${PKG}_${arch}.deb"
-    tarball="node-v${NODE_VERSION}-linux-$(node_arch "$arch").tar.xz"
+    # nodejs.org stopped building 32-bit ARM after Node 23.
+    node_version="$NODE_VERSION"
+    [ "$arch" = armhf ] && node_version="$NODE_VERSION_ARMHF"
+    sums="$CACHE/node-SHASUMS256-${node_version}.txt"
+    [ -f "$sums" ] || curl -fsSL --retry 3 -o "$sums" "${NODE_DIST}/v${node_version}/SHASUMS256.txt"
+    tarball="node-v${node_version}-linux-$(node_arch "$arch").tar.xz"
     if [ ! -f "$CACHE/$tarball" ]; then
-        curl -fsSL --retry 3 -o "$CACHE/$tarball" "${NODE_DIST}/v${NODE_VERSION}/${tarball}"
+        curl -fsSL --retry 3 -o "$CACHE/$tarball" "${NODE_DIST}/v${node_version}/${tarball}"
     fi
-    want="$(grep "  ${tarball}\$" "$CACHE/node-SHASUMS256-${NODE_VERSION}.txt" | cut -d' ' -f1)"
+    want="$(grep "  ${tarball}\$" "$sums" | cut -d' ' -f1)"
     got="$(sha256 "$CACHE/$tarball")"
     if [ -z "$want" ] || [ "$want" != "$got" ]; then
         echo "error: $tarball does not match nodejs.org's SHA-256 (want '$want', got '$got')" >&2

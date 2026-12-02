@@ -6,6 +6,8 @@
   ],
   "node": {
     "version": "26.14.0",
+    "armhfVersion": "22.23.5",
+    "_whyArmhf": "nodejs.org has not built 32-bit ARM since Node 23, so the armhf package carries Node 22, the last LTS line built for it (supported until April 2027).",
     "dist": "https://nodejs.org/dist",
     "_why": "Bundled into the package: Ubuntu 24.04, Debian 13 and Raspberry Pi OS ship a nodejs older than MagicMirror's >=22.22.2."
   },
