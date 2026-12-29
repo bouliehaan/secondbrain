@@ -51,6 +51,7 @@ check: deps syntax
 	@node scripts/check-weather.js      >/dev/null && echo "  weather      ok"
 	@node scripts/check-solar-theme.js  >/dev/null && echo "  solar-theme  ok"
 	@node scripts/check-status-line.js  >/dev/null && echo "  status-line  ok"
+	@node scripts/check-calendar-memory.js >/dev/null && echo "  cal-memory   ok"
 	@node scripts/check-rail.js         >/dev/null && echo "  rail         ok"
 	@node scripts/check-example-config.js >/dev/null && echo "  example      ok"
 	@node scripts/check-merge-config.js  >/dev/null && echo "  merge        ok"

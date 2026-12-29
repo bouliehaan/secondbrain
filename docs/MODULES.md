@@ -286,6 +286,25 @@ not go blank — the grid keeps drawing whatever it last fetched and nothing
 logs it. That has happened here for six days at a stretch, twice. A hatched
 `CAL 3/4` is the whole of the fix: it is not clever, it is just visible.
 
+### When a feed is down and the wall restarts
+
+MagicMirror keeps a feed's events in memory only, so a restart during an
+outage used to empty that calendar out of the grid and the schedule until the
+feed came back. `StatusLine` keeps the last good answer from each feed in the
+kiosk browser's own storage and gives it back to the calendar module when the
+page loads. The feed's next answer replaces it whole, and until then the line
+still reads `CAL 3/4`: what is drawn is the last that was known, and the feed
+is still down.
+
+Only a page opened at the wall's own loopback address, which is what the kiosk
+opens, keeps copies. A laptop looking at the wall over the LAN stores nothing.
+The copies are filed under a hash of each feed's url, never the url, and leave
+out event descriptions. There is nothing to configure.
+
+```bash
+node scripts/check-calendar-memory.js
+```
+
 What is left off the line is as deliberate as what is on it. A source with no
 credentials is off, not broken, and does not appear. A feed that has not been
 probed yet reads `CAL --/4`, not `CAL 4/4`. A box without `chronyc` reads

@@ -1,4 +1,4 @@
-/* global Module, config, StatusLineLogic */
+/* global Module, MM, Log, config, StatusLineLogic, CalendarMemory */
 
 /*
  * The line under the month grid.
@@ -19,6 +19,10 @@
  * fetched and nothing logs it. That has happened here for six days at a
  * stretch, twice. A hatched CAL 3/4 is the whole of the fix: it is not clever,
  * it is just visible.
+ *
+ * It also keeps the last good copy of each feed for the page to start from, so
+ * that a restart during one of those outages does not empty the grid. See
+ * lib/calendar-memory.js.
  */
 
 Module.register("StatusLine", {
@@ -44,6 +48,7 @@ Module.register("StatusLine", {
 
     this.configured = false;
     this.ticker = null;
+    this.saveTimer = null;
   },
 
   suspend () {
@@ -60,10 +65,19 @@ Module.register("StatusLine", {
   },
 
   getScripts () {
-    return [this.file("lib/status-line.js")];
+    return [this.file("lib/status-line.js"), this.file("lib/calendar-memory.js")];
   },
 
-  notificationReceived (notification, payload) {
+  notificationReceived (notification, payload, sender) {
+    if (notification === "ALL_MODULES_STARTED") {
+      this.restoreCalendars();
+    }
+
+    if (notification === "CALENDAR_EVENTS" && sender?.name === "calendar") {
+      this.saveCalendars();
+      return;
+    }
+
     if (
       notification === "DOM_OBJECTS_CREATED" ||
       notification === "ALL_MODULES_STARTED"
@@ -106,6 +120,41 @@ Module.register("StatusLine", {
     }
 
     this.updateDom(0);
+  },
+
+  calendarModules () {
+    return MM.getModules().filter((module) => module.name === "calendar");
+  },
+
+  restoreCalendars () {
+    if (!CalendarMemory.isWall(window.location.hostname)) {
+      return;
+    }
+
+    for (const calendar of this.calendarModules()) {
+      const restored = CalendarMemory.restore(calendar, window.localStorage);
+
+      if (restored > 0) {
+        Log.info(`[StatusLine] ${restored} calendar(s) drawn from their last good copy until they answer.`);
+      }
+    }
+  },
+
+  /*
+   * Every feed's answer arrives as its own CALENDAR_EVENTS, sent before the
+   * calendar module has noted the answer's checksum. Waiting a moment gets the
+   * checksum and folds a page load's worth of them into one write.
+   */
+  saveCalendars () {
+    if (this.saveTimer || !CalendarMemory.isWall(window.location.hostname)) {
+      return;
+    }
+
+    this.saveTimer = window.setTimeout(() => {
+      this.saveTimer = null;
+
+      CalendarMemory.save(this.calendarModules(), window.localStorage);
+    }, 2000);
   },
 
   /*
