@@ -43,7 +43,7 @@ function notification(app, minutesAgo, fields = {}) {
   return {
     notification_id: nextId++,
     app,
-    user: "jake",
+    user: "house",
     datetime: new Date(Date.now() - minutesAgo * minute).toISOString(),
     object_type: "thing",
     object_id: String(nextId),
@@ -75,7 +75,7 @@ function capture() {
 
 const config = {
   baseUrl: "https://cloud.example.com",
-  username: "jake",
+  username: "house",
   password: "app-password"
 };
 
@@ -330,7 +330,7 @@ async function polling() {
     check(
       "and signs in with the app password",
       request?.headers.authorization ===
-        `Basic ${Buffer.from("jake:app-password").toString("base64")}`
+        `Basic ${Buffer.from("house:app-password").toString("base64")}`
     );
 
     state.userStatus = "dnd";

@@ -10,7 +10,7 @@
  * no device and no network.
  *
  * The one rule behind all of it: **the station name is not the answer.** A card
- * reading "Jake Channel" tells you something you already knew -- you set the
+ * reading "House Channel" tells you something you already knew -- you set the
  * station. What you cannot know without asking is what it is playing right now,
  * so the track takes the headline and the station is demoted to context. The
  * station name only gets promoted when nothing else is known, because a card
@@ -42,8 +42,8 @@ const KIND_STATION = "station";
  *
  * NUL rather than a space or a dash, because the key is built by joining
  * user-visible strings and any printable separator can also occur *inside* one
- * of them: a station called "Jake" playing "Channel - Bad Guy" would otherwise
- * key identically to the "Jake Channel" station playing "Bad Guy", and the two
+ * of them: a station called "House" playing "Channel - Bad Guy" would otherwise
+ * key identically to the "House Channel" station playing "Bad Guy", and the two
  * would share an artwork cache entry. Nothing in a title or an artist name can
  * be a NUL.
  *
@@ -288,7 +288,7 @@ function describeInternetStation (channel) {
  * This is the case the whole feature exists for. The channel has a scheduler
  * that picked the item deliberately and a now-playing endpoint that will say
  * what it was, so unlike internet radio there is no guessing -- and rendering
- * "Jake Channel" here, with the answer one field away, is the specific failure
+ * "House Channel" here, with the answer one field away, is the specific failure
  * this avoids.
  */
 function describeChannel (channel) {
@@ -324,7 +324,7 @@ function describeChannel (channel) {
      */
     artwork: text(channel.artworkUrl),
     /*
-     * The channel is the context -- "this is what Jake Channel is playing" --
+     * The channel is the context -- "this is what House Channel is playing" --
      * and sourceLabel ("Morning rotation", "Podcasts") says which part of the
      * programming picked it, which is genuinely interesting and free.
      */

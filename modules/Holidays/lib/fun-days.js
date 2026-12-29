@@ -3,7 +3,7 @@
 /*
  * The fun days: national days, pop-culture days, food and drink days, the
  * cultural and religious holidays that aren't days off, and the sky's own
- * dates. Jake asked for "all the holidays" on 2026-11-05. The federal ones
+ * dates. The ask was for "all the holidays" on 2026-11-05. The federal ones
  * are in federal.js.
  *
  * Every entry is a rule, so the list never runs out of years. Fixed dates

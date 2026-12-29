@@ -8,7 +8,7 @@
  * headers, and the pollers run against a fake IMAP server on loopback that
  * answers the way Proton Bridge and Gmail do.
  *
- * They guard the defect Jake hit on 2026-09-26: every unread Proton mail stayed
+ * They guard the defect hit on 2026-09-26: every unread Proton mail stayed
  * on the wall until it was opened or two weeks had passed, so an appointment
  * confirmation sat there for a day. And the one found while chasing it: every
  * update that changed a card made the browser send its config again, which

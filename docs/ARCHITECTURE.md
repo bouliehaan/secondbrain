@@ -587,7 +587,7 @@ and have the helper go and get it.
 
 They used to travel inline instead, as a base64 data URI in the card, and
 that put a half-megabyte ceiling on a picture, since every byte of it rode in
-every notification and sat in the DOM. Two of Jake Channel's shows had no
+every notification and sat in the DOM. Two of House Channel's shows had no
 artwork on the wall for a fortnight because of what that design believed: a
 cover samo had saved as `.bin` (the feed said `image/jpg`) came back as
 `application/octet-stream`, and the helper trusted the header over the
@@ -666,7 +666,7 @@ whose service id is in every BBC stream URL; and NPR Composer's
 `/v1/widget/{ucs}/now`, whose station id cannot be discovered from anything
 samo holds and so is configured, in `samo.json` or as a widget link in the
 station's samo record. A station's own website is never scraped: the one that
-matters here, KRCC's, is a server-rendered page behind a bot check, and the
+matters here, WXYZ's, is a server-rendered page behind a bot check, and the
 wall would be the bot. Both providers are asked without samo's token, from the
 helper, at most every few minutes and sooner only when the programme on air is
 about to end.

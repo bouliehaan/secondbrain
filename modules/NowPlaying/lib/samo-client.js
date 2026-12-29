@@ -62,7 +62,7 @@ const ARTWORK_WIDTH = 256;
  * real. A feed's cover that is too big for samo's own 5 MB download cap is
  * never kept by samo at all: its cover route redirects to the feed's CDN,
  * where `?width=` means nothing and the original comes back as it is. One
- * show on Jake Channel ships a 7.8 MB PNG that way, and the old 512 KB
+ * show on House Channel ships a 7.8 MB PNG that way, and the old 512 KB
  * ceiling threw it away 2,500 times in a fortnight. Chromium draws a picture
  * that size without noticing; the wall has no business refusing it.
  */
@@ -1205,7 +1205,7 @@ async function gatherDue (config, channelId, currentRef, programmes, covers, sto
  * /channels/{id}/now -- remembered for as long as the item plays.
  *
  * Once per item, not once per key: the key is the card's, and the card is
- * the same when a booked hour of KRCC hands over to another, or when the
+ * the same when a booked hour of WXYZ hands over to another, or when the
  * channel is between items and shows its own name. So the document is
  * remembered no longer than the item's own end -- the moment samo said the
  * item would give way, or, from a samo old enough not to say, the end of
@@ -1253,7 +1253,7 @@ async function gatherUpNext (config, now, known, programmes, log) {
     out.programme = { status, plan, now: known.channelNow || null };
 
     /*
-     * A block relaying an internet station -- the KRCC hour -- is that
+     * A block relaying an internet station -- the WXYZ hour -- is that
      * station's programme for the length of the block, and the station may
      * publish what that is.
      */

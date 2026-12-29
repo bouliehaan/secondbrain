@@ -22,7 +22,7 @@
  *     off on purpose.
  *   - A cast queue is a list; the next item is the next item. When the list
  *     runs out the device tunes back to its default station, which is the
- *     honest "next" for an audiobook -- not chapter two, but "Jake Channel
+ *     honest "next" for an audiobook -- not chapter two, but "House Channel
  *     at 6:40 PM".
  *   - An internet station knows nothing of its future unless somebody
  *     publishes a schedule. The BBC does, openly; NPR member stations on
@@ -52,7 +52,7 @@ const LONG_FORM_SECONDS = 10 * 60;
 /*
  * The next queue item gets a start time only when it is this far off. "NEXT
  * 4:03 PM  Bad Guy" two minutes before it plays is clutter; "NEXT 6:40 PM
- * Jake Channel" at the end of a two-hour audiobook is the point.
+ * House Channel" at the end of a two-hour audiobook is the point.
  */
 const TIME_ON_QUEUE_SECONDS = 15 * 60;
 
@@ -531,7 +531,7 @@ function steadyUpNext (previous, rows, toleranceMs = STEADY_MS) {
 /* How many covers the row carries. Past this the count says the rest. */
 const DUE_MAX = 8;
 
-/* Two letters for a show with no picture: "Joe Rogan Experience" reads JR. */
+/* Two letters for a show with no picture: "Field Notes Weekly" reads FN. */
 function initialsOf (name) {
   const words = text(name)
     .replace(/^the\s+/i, "")

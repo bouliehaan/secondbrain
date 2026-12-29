@@ -39,7 +39,7 @@ module.exports = NodeHelper.create({
    * produced a helper that never polled and a wall that kept the last card it
    * had been sent. `apt upgrade` did exactly that on 2026-09-10: needrestart
    * bounced the service, the kiosk reconnected, and the wall showed the same
-   * Keane song for twelve hours.
+   * song for twelve hours.
    */
   defaults: {
     configDir: "/etc/magicmirror-secondbrain",

@@ -10,7 +10,7 @@
  * internal/player/types.go), so what is asserted here is what the wall gets.
  *
  * The cases worth guarding are all variations on one theme: the station name is
- * not the answer. A card that says "Jake Channel" when it could say what Jake
+ * not the answer. A card that says "House Channel" when it could say what House
  * Channel is playing is the specific failure this module exists to avoid.
  *
  *   node scripts/check-nowplaying.js
@@ -188,13 +188,13 @@ function run () {
   console.log("\nNow Playing display checks\n");
 
   /* ---------------------------------------------------------------- *
-   * The Jake Channel case: show the track, not the channel.
+   * The House Channel case: show the track, not the channel.
    * ---------------------------------------------------------------- */
 
-  const jake = resolveNowPlaying(tuned({
-    id: "jake",
+  const house = resolveNowPlaying(tuned({
+    id: "house",
     kind: "channel",
-    name: "Jake Channel",
+    name: "House Channel",
     title: "Bad Guy",
     artist: "Billie Eilish",
     sourceLabel: "Evening rotation",
@@ -203,31 +203,31 @@ function run () {
 
   check(
     "a channel puts the track in the headline, not the channel name",
-    jake.title === "Bad Guy" && jake.artist === "Billie Eilish",
-    `got title=${JSON.stringify(jake.title)} artist=${JSON.stringify(jake.artist)}`
+    house.title === "Bad Guy" && house.artist === "Billie Eilish",
+    `got title=${JSON.stringify(house.title)} artist=${JSON.stringify(house.artist)}`
   );
   check(
     "the channel name is kept as context rather than dropped",
-    jake.context === "Jake Channel" && jake.station === "Jake Channel"
+    house.context === "House Channel" && house.station === "House Channel"
   );
   check(
     "the source label survives for the detail line",
-    jake.sourceLabel === "Evening rotation"
+    house.sourceLabel === "Evening rotation"
   );
   check(
     "a live channel reports no position, because it has none worth showing",
-    jake.live === true && jake.positionSeconds === 0 && jake.durationSeconds === 0
+    house.live === true && house.positionSeconds === 0 && house.durationSeconds === 0
   );
 
   /* Between items the streamer has nothing to announce. Falling back to the
    * channel name keeps the card up for those few seconds. */
   const between = resolveNowPlaying(tuned({
-    id: "jake", kind: "channel", name: "Jake Channel", title: "", artist: ""
+    id: "house", kind: "channel", name: "House Channel", title: "", artist: ""
   }));
 
   check(
     "a channel between items falls back to its own name rather than vanishing",
-    between !== null && between.title === "Jake Channel" && between.artist === ""
+    between !== null && between.title === "House Channel" && between.artist === ""
   );
 
   /* ---------------------------------------------------------------- *
@@ -501,14 +501,14 @@ function run () {
 
   check(
     "an idle device shows nothing",
-    resolveNowPlaying(tuned({ id: "jake", kind: "channel", name: "Jake Channel" }, {
+    resolveNowPlaying(tuned({ id: "house", kind: "channel", name: "House Channel" }, {
       mode: "idle", status: "idle"
     })) === null
   );
   check(
     "a device in an error state shows nothing rather than an error card",
     resolveNowPlaying(tuned({
-      id: "jake", kind: "channel", name: "Jake Channel", title: "Bad Guy"
+      id: "house", kind: "channel", name: "House Channel", title: "Bad Guy"
     }, { status: "error", error: "stream failed" })) === null
   );
   check(
@@ -519,7 +519,7 @@ function run () {
   /* Buffering is what a device looks like between tracks. Hiding the card for
    * it would make the wall blink several times an hour. */
   const buffering = resolveNowPlaying(tuned({
-    id: "jake", kind: "channel", name: "Jake Channel", title: "Bad Guy", artist: "Billie Eilish"
+    id: "house", kind: "channel", name: "House Channel", title: "Bad Guy", artist: "Billie Eilish"
   }, { status: "buffering" }));
 
   check(
@@ -528,7 +528,7 @@ function run () {
   );
 
   const paused = resolveNowPlaying(tuned({
-    id: "jake", kind: "channel", name: "Jake Channel", title: "Bad Guy", artist: "Billie Eilish"
+    id: "house", kind: "channel", name: "House Channel", title: "Bad Guy", artist: "Billie Eilish"
   }, { status: "paused" }));
 
   check(
@@ -541,14 +541,14 @@ function run () {
    * ---------------------------------------------------------------- */
 
   const first = resolveNowPlaying(tuned({
-    id: "jake", kind: "channel", name: "Jake Channel", title: "Bad Guy", artist: "Billie Eilish"
+    id: "house", kind: "channel", name: "House Channel", title: "Bad Guy", artist: "Billie Eilish"
   }));
   const again = resolveNowPlaying(tuned({
-    id: "jake", kind: "channel", name: "Jake Channel", title: "Bad Guy",
+    id: "house", kind: "channel", name: "House Channel", title: "Bad Guy",
     artist: "Billie Eilish", listenerCount: 3
   }));
   const next = resolveNowPlaying(tuned({
-    id: "jake", kind: "channel", name: "Jake Channel", title: "Bury a Friend", artist: "Billie Eilish"
+    id: "house", kind: "channel", name: "House Channel", title: "Bury a Friend", artist: "Billie Eilish"
   }));
 
   check(
@@ -662,9 +662,9 @@ function fakeSamo (state, { token = "test-token", extra = null } = {}) {
       return json([{ id: "living-room", name: "Living Room", enabled: true, state }]);
     }
 
-    if (url === "/api/v1/channels/jake/now") {
+    if (url === "/api/v1/channels/house/now") {
       return json({
-        channelId: "jake",
+        channelId: "house",
         current: { title: "Bad Guy", artist: "Billie Eilish", itemRef: "track:t-77" }
       });
     }
@@ -745,9 +745,9 @@ async function runFetchChecks () {
     mode: "channel",
     status: "playing",
     channel: {
-      id: "jake",
+      id: "house",
       kind: "channel",
-      name: "Jake Channel",
+      name: "House Channel",
       title: "Bad Guy",
       artist: "Billie Eilish",
       sourceLabel: "Evening rotation"
@@ -773,7 +773,7 @@ async function runFetchChecks () {
 
   check(
     "a channel card is built from the device list in one poll",
-    first !== null && first.title === "Bad Guy" && first.station === "Jake Channel",
+    first !== null && first.title === "Bad Guy" && first.station === "House Channel",
     `got ${JSON.stringify(first && first.title)}`
   );
   check(
@@ -813,7 +813,7 @@ async function runFetchChecks () {
   );
 
   /*
-   * A podcast on a channel. Caught against the real Jake Channel, which was
+   * A podcast on a channel. Caught against the real House Channel, which was
    * playing Comedy Bang Bang: the show name arrives as the artist AND as the
    * episode's parent title, so an unguarded card reads
    * "Comedy Bang Bang · Comedy Bang Bang".
@@ -825,7 +825,7 @@ async function runFetchChecks () {
     channel: {
       id: "pod",
       kind: "channel",
-      name: "Jake Channel",
+      name: "House Channel",
       title: "Shine The Vinyl",
       artist: "Comedy Bang Bang: The Podcast"
     },
@@ -1228,7 +1228,7 @@ async function runArtworkChecks () {
   box.state = snapshot({
     id: "relay",
     kind: "channel",
-    name: "Jake Channel",
+    name: "House Channel",
     title: "Morning Edition",
     artworkUrl: "/api/v1/media/covers/c-1/image?v=1a2b3c4d",
     sourceLabel: "Mornings"
@@ -1261,7 +1261,7 @@ async function runArtworkChecks () {
   box.state = snapshot({
     id: "relay",
     kind: "channel",
-    name: "Jake Channel",
+    name: "House Channel",
     title: "Morning Edition",
     sourceLabel: "Mornings"
   });
@@ -1283,9 +1283,9 @@ async function runArtworkChecks () {
    * the one samo named.
    */
   box.state = snapshot({
-    id: "jake",
+    id: "house",
     kind: "channel",
-    name: "Jake Channel",
+    name: "House Channel",
     title: "Bad Guy",
     artist: "Billie Eilish",
     artworkUrl: "/api/v1/media/covers/c-2/image"
@@ -1597,7 +1597,7 @@ async function runArtworkChecks () {
   const showCard = (podcastId) => snapshot({
     id: podcastId,
     kind: "channel",
-    name: "Jake Channel",
+    name: "House Channel",
     title: "An episode",
     artist: "A show",
     artworkUrl: `/api/v1/podcasts/shows/${podcastId}/cover`
@@ -1784,7 +1784,7 @@ function status ({ blockId = "general", blockLabel = "General rotation", nextAnc
   };
 }
 
-/* The plan, as GET /channels/{id}/plan answers: the shape of Jake Channel's. */
+/* The plan, as GET /channels/{id}/plan answers: the shape of House Channel's. */
 const PLAN = {
   custom: true,
   plan: {
@@ -1793,7 +1793,7 @@ const PLAN = {
       { id: "general", label: "General rotation", default: true, enter: {}, exit: {} },
       { id: "fresh", label: "New episodes", enter: { at: "08:00", days: "*", when: "obligations.pending > 0" }, exit: { when: "obligations.pending == 0" } },
       { id: "music-hour", label: "Music hour", enter: { at: "17:00", days: "*", hard: true }, exit: { at: "18:00" } },
-      { id: "slot-krcc", label: "KRCC", enter: { at: "08:00", days: "*", hard: true, start: "startImmediately" }, exit: { at: "09:00" } },
+      { id: "slot-wxyz", label: "WXYZ", enter: { at: "08:00", days: "*", hard: true, start: "startImmediately" }, exit: { at: "09:00" } },
       { id: "slot-atc", label: "All Things Considered", enter: { at: "16:00", days: "mon,tue,wed,thu,fri", hard: true }, exit: { at: "17:00" } },
       { id: "slot-late", label: "Coast to Coast", enter: { at: "22:00", days: "sat", hard: true }, exit: { at: "01:00" } },
       { id: "slot-timed", label: "Timed block", enter: { at: "14:00", days: "*", hard: true }, exit: { duration: "1h30m" } }
@@ -1805,7 +1805,7 @@ const anchor = (label, blockId, whenIso) => ({
   blockId, label, start: whenIso, at: "16:00", in: "1h30m", policy: "makeNext"
 });
 
-const channelCard = { source: "channel", sourceId: "jake", title: "Bad Guy", artist: "Billie Eilish", station: "Jake Channel", paused: false };
+const channelCard = { source: "channel", sourceId: "house", title: "Bad Guy", artist: "Billie Eilish", station: "House Channel", paused: false };
 
 function runUpNextChecks () {
   console.log("\nUp next checks\n");
@@ -1843,7 +1843,7 @@ function runUpNextChecks () {
       programme: {
         status: status({ nextAnchor: anchor("Music hour", "music-hour", at(2.5 * HOUR)) }),
         plan: PLAN,
-        now: { current: { title: "JRE #2214", durationSeconds: 3 * 3600 }, startedAt: at(-2 * HOUR) }
+        now: { current: { title: "Field Notes #214", durationSeconds: 3 * 3600 }, startedAt: at(-2 * HOUR) }
       },
       clock
     });
@@ -1856,15 +1856,15 @@ function runUpNextChecks () {
   }
 
   {
-    /* 8:30 AM in the KRCC block, which closes at 9:00; ATC is booked at 4. */
-    const morning = status({ blockId: "slot-krcc", blockLabel: "KRCC", nextAnchor: anchor("All Things Considered", "slot-atc", "2026-09-12T16:00:00-06:00") });
+    /* 8:30 AM in the WXYZ block, which closes at 9:00; ATC is booked at 4. */
+    const morning = status({ blockId: "slot-wxyz", blockLabel: "WXYZ", nextAnchor: anchor("All Things Considered", "slot-atc", "2026-09-12T16:00:00-06:00") });
     morning.now = "2026-09-12T08:30:00-06:00";
     morning.minuteOfDay = 8 * 60 + 30;
     const t = Date.parse(morning.now);
 
     const rows = resolveUpNext({
-      now: { ...channelCard, title: "KRCC" },
-      programme: { status: morning, plan: PLAN, now: { current: { title: "KRCC", live: true, durationSeconds: 0 }, startedAt: morning.now } },
+      now: { ...channelCard, title: "WXYZ" },
+      programme: { status: morning, plan: PLAN, now: { current: { title: "WXYZ", live: true, durationSeconds: 0 }, startedAt: morning.now } },
       clock: () => t
     });
 
@@ -1936,11 +1936,11 @@ function runUpNextChecks () {
 
   {
     /*
-     * 9:00:30, half a minute after the KRCC block ended, with the status still
+     * 9:00:30, half a minute after the WXYZ block ended, with the status still
      * the one remembered from 8:59:40. The block must read as over -- not as
      * running until nine tomorrow.
      */
-    const stale = status({ blockId: "slot-krcc", blockLabel: "KRCC" });
+    const stale = status({ blockId: "slot-wxyz", blockLabel: "WXYZ" });
     stale.now = "2026-09-12T08:59:40-06:00";
     stale.minuteOfDay = 8 * 60 + 59;
 
@@ -2011,7 +2011,7 @@ function runUpNextChecks () {
       ...PLAN.plan,
       blocks: [
         ...PLAN.plan.blocks,
-        { id: "slot-open", label: "KRCC", enter: { at: "08:00", days: "*", hard: true }, exit: { atNextAnchor: true } },
+        { id: "slot-open", label: "WXYZ", enter: { at: "08:00", days: "*", hard: true }, exit: { atNextAnchor: true } },
         { id: "slot-night", label: "Overnight", enter: { at: "00:00", days: "*", hard: true }, exit: { at: "08:00" } }
       ]
     }
@@ -2021,15 +2021,15 @@ function runUpNextChecks () {
   const nine = Date.parse("2026-09-12T09:00:00-06:00");
 
   {
-    /* 8:30 AM in a KRCC block the plan only says ends "at the next anchor". */
-    const morning = status({ blockId: "slot-open", blockLabel: "KRCC", nextAnchor: anchor("All Things Considered", "slot-atc", "2026-09-12T16:00:00-06:00") });
+    /* 8:30 AM in a WXYZ block the plan only says ends "at the next anchor". */
+    const morning = status({ blockId: "slot-open", blockLabel: "WXYZ", nextAnchor: anchor("All Things Considered", "slot-atc", "2026-09-12T16:00:00-06:00") });
     morning.now = "2026-09-12T08:30:00-06:00";
     morning.minuteOfDay = 8 * 60 + 30;
 
-    const relay = { current: { title: "KRCC", live: true, durationSeconds: 0 }, startedAt: new Date(eight).toISOString(), endsAt: new Date(nine).toISOString() };
+    const relay = { current: { title: "WXYZ", live: true, durationSeconds: 0 }, startedAt: new Date(eight).toISOString(), endsAt: new Date(nine).toISOString() };
 
     const rows = resolveUpNext({
-      now: { ...channelCard, title: "KRCC" },
+      now: { ...channelCard, title: "WXYZ" },
       programme: { status: morning, plan: PLAN_OPEN, now: relay },
       clock: () => Date.parse(morning.now)
     });
@@ -2041,7 +2041,7 @@ function runUpNextChecks () {
     );
 
     const before = resolveUpNext({
-      now: { ...channelCard, title: "KRCC" },
+      now: { ...channelCard, title: "WXYZ" },
       programme: { status: morning, plan: PLAN_OPEN, now: { ...relay, endsAt: undefined } },
       clock: () => Date.parse(morning.now)
     });
@@ -2053,12 +2053,12 @@ function runUpNextChecks () {
     );
 
     /* The same slot in the plan that does put a clock on it: one UNTIL, not two. */
-    const clocked = status({ blockId: "slot-krcc", blockLabel: "KRCC", nextAnchor: anchor("All Things Considered", "slot-atc", "2026-09-12T16:00:00-06:00") });
+    const clocked = status({ blockId: "slot-wxyz", blockLabel: "WXYZ", nextAnchor: anchor("All Things Considered", "slot-atc", "2026-09-12T16:00:00-06:00") });
     clocked.now = morning.now;
     clocked.minuteOfDay = morning.minuteOfDay;
 
     const both = resolveUpNext({
-      now: { ...channelCard, title: "KRCC" },
+      now: { ...channelCard, title: "WXYZ" },
       programme: { status: clocked, plan: PLAN, now: relay },
       clock: () => Date.parse(morning.now)
     });
@@ -2073,21 +2073,21 @@ function runUpNextChecks () {
   {
     /*
      * The wall on 2026-09-13 at 20:00:08 (and every booked hour since): nine
-     * seconds after KRCC cut in, the status is still the one remembered from
+     * seconds after WXYZ cut in, the status is still the one remembered from
      * before -- the overnight block, and an appointment that has just
      * started -- so nothing in it is still ahead. The now-playing is fresh,
      * and says the relay runs until nine.
      */
-    const stale = status({ blockId: "slot-night", blockLabel: "Overnight", nextAnchor: anchor("KRCC", "slot-open", "2026-09-12T08:00:00-06:00") });
+    const stale = status({ blockId: "slot-night", blockLabel: "Overnight", nextAnchor: anchor("WXYZ", "slot-open", "2026-09-12T08:00:00-06:00") });
     stale.now = "2026-09-12T07:59:40-06:00";
     stale.minuteOfDay = 7 * 60 + 59;
 
     const rows = resolveUpNext({
-      now: { ...channelCard, title: "KRCC" },
+      now: { ...channelCard, title: "WXYZ" },
       programme: {
         status: stale,
         plan: PLAN_OPEN,
-        now: { current: { title: "KRCC", live: true, durationSeconds: 0 }, startedAt: new Date(eight).toISOString(), endsAt: new Date(nine).toISOString() }
+        now: { current: { title: "WXYZ", live: true, durationSeconds: 0 }, startedAt: new Date(eight).toISOString(), endsAt: new Date(nine).toISOString() }
       },
       clock: () => eight + 9 * 1000
     });
@@ -2102,7 +2102,7 @@ function runUpNextChecks () {
   {
     /* A live station the rotation picked, with a thirty-minute turn. */
     const rows = resolveUpNext({
-      now: { ...channelCard, title: "Morning Edition", station: "Jake Channel" },
+      now: { ...channelCard, title: "Morning Edition", station: "House Channel" },
       programme: {
         status: status({ nextAnchor: anchor("Music hour", "music-hour", at(2.5 * HOUR)) }),
         plan: PLAN,
@@ -2225,7 +2225,7 @@ function runUpNextChecks () {
   }
 
   {
-    const relay = channelItemEnd({ now: { current: { title: "KRCC", live: true, durationSeconds: 0 }, startedAt: at(0), endsAt: at(HOUR) } });
+    const relay = channelItemEnd({ now: { current: { title: "WXYZ", live: true, durationSeconds: 0 }, startedAt: at(0), endsAt: at(HOUR) } });
     const cut = channelItemEnd({ now: { current: { title: "#2554", durationSeconds: 3 * 3600 }, startedAt: at(0), endsAt: at(25 * MINUTE) } });
     const old = channelItemEnd({ now: { current: { title: "Ep", durationSeconds: 2400 }, startedAt: at(0) } });
     const none = channelItemEnd({ now: { current: { title: "Ep", durationSeconds: 0 }, startedAt: at(0) } });
@@ -2256,7 +2256,7 @@ function runUpNextChecks () {
    * A cast queue: the next item, and where the radio goes after.
    * ---------------------------------------------------------------- */
 
-  const queueState = (queue, index, { position = 30, duration = 194, defaultStation = { kind: "channel", id: "jake", name: "Jake Channel" }, paired = true } = {}) => ({
+  const queueState = (queue, index, { position = 30, duration = 194, defaultStation = { kind: "channel", id: "house", name: "House Channel" }, paired = true } = {}) => ({
     mode: "queue",
     status: "playing",
     positionSeconds: position,
@@ -2293,7 +2293,7 @@ function runUpNextChecks () {
 
     check(
       "an audiobook's next is the station the radio goes back to, at the time the book ends",
-      rows.length === 1 && rows[0].label === "NEXT" && rows[0].title === "Jake Channel" && rows[0].at === T + 2 * HOUR,
+      rows.length === 1 && rows[0].label === "NEXT" && rows[0].title === "House Channel" && rows[0].at === T + 2 * HOUR,
       JSON.stringify(rows)
     );
   }
@@ -2345,15 +2345,15 @@ function runUpNextChecks () {
    * ---------------------------------------------------------------- */
 
   const owed = (ref, sourceId, tier, title, state = "pending") => ({
-    channelId: "jake", sourceId, sourceLabel: "", itemRef: ref, title, tier,
+    channelId: "house", sourceId, sourceLabel: "", itemRef: ref, title, tier,
     publishedAt: at(-3 * HOUR), noticedAt: at(-2 * HOUR), expiresAt: at(5 * 24 * HOUR),
     credit: 0, state, settleAt: 1, airings: 0
   });
 
-  /* As GET /channels/jake/obligations answers: pending first, most urgent first, then satisfied. */
+  /* As GET /channels/house/obligations answers: pending first, most urgent first, then satisfied. */
   const OBLIGATIONS = {
     items: [
-      owed("episode:e-rogan", "src-rogan", "S", "JRE #2214 - Duncan Trussell"),
+      owed("episode:e-fieldnotes", "src-fieldnotes", "S", "Field Notes #214 - Lighthouses"),
       owed("episode:e-radiolab", "src-radiolab", "A", "The Cataclysm Sentence"),
       owed("episode:e-pm", "src-pm", "B", "The price of eggs"),
       owed("episode:e-old", "src-radiolab", "A", "Last week's", "satisfied")
@@ -2364,7 +2364,7 @@ function runUpNextChecks () {
 
   const SOURCES = {
     items: [
-      { id: "src-rogan", kind: "podcast_subscription", label: "The Joe Rogan Experience", config: { podcastId: "pod-rogan", tier: "S" }, enabled: true },
+      { id: "src-fieldnotes", kind: "podcast_subscription", label: "The Field Notes Weekly", config: { podcastId: "pod-fieldnotes", tier: "S" }, enabled: true },
       { id: "src-radiolab", kind: "podcast_subscription", label: "Radiolab", config: { podcastId: "pod-radiolab" }, enabled: true },
       { id: "src-pm", kind: "podcast_subscription", label: "Planet Money", config: { podcastId: "pod-pm" }, enabled: true }
     ],
@@ -2376,17 +2376,17 @@ function runUpNextChecks () {
 
     check(
       "the episodes owed become tiles in the order samo will play them, and only the pending ones",
-      due.tiles.length === 3 && due.pending === 3 && due.tiles.map((t) => t.show).join("|") === "The Joe Rogan Experience|Radiolab|Planet Money",
+      due.tiles.length === 3 && due.pending === 3 && due.tiles.map((t) => t.show).join("|") === "The Field Notes Weekly|Radiolab|Planet Money",
       JSON.stringify(due)
     );
     check(
       "each tile knows the show's podcast, which is where its cover lives",
-      due.tiles[0].podcastId === "pod-rogan" && due.tiles[2].podcastId === "pod-pm" && due.tiles[0].tier === "S",
+      due.tiles[0].podcastId === "pod-fieldnotes" && due.tiles[2].podcastId === "pod-pm" && due.tiles[0].tier === "S",
       JSON.stringify(due.tiles[0])
     );
     check(
       "a show with no picture will read as its initials",
-      due.tiles[0].initials === "JR" && due.tiles[1].initials === "RA" && due.tiles[2].initials === "PM",
+      due.tiles[0].initials === "FN" && due.tiles[1].initials === "RA" && due.tiles[2].initials === "PM",
       JSON.stringify(due.tiles.map((t) => t.initials))
     );
   }
@@ -2425,7 +2425,7 @@ function runUpNextChecks () {
   }
 
   {
-    const due = resolveDue({ obligations: OBLIGATIONS, sources: SOURCES, currentRef: "episode:e-rogan" });
+    const due = resolveDue({ obligations: OBLIGATIONS, sources: SOURCES, currentRef: "episode:e-fieldnotes" });
 
     check(
       "the episode on air is not due, it is playing",
@@ -2467,13 +2467,13 @@ function runUpNextChecks () {
    * ---------------------------------------------------------------- */
 
   {
-    const before = [{ label: "NEXT", at: T + 2 * HOUR, title: "Jake Channel", detail: "" }];
-    const wobbled = [{ label: "NEXT", at: T + 2 * HOUR + 12_000, title: "Jake Channel", detail: "" }];
+    const before = [{ label: "NEXT", at: T + 2 * HOUR, title: "House Channel", detail: "" }];
+    const wobbled = [{ label: "NEXT", at: T + 2 * HOUR + 12_000, title: "House Channel", detail: "" }];
     const steady = steadyUpNext(before, wobbled);
 
     check("an end read off a playing position twelve seconds later keeps the clock it had", steady[0].at === T + 2 * HOUR, JSON.stringify(steady));
 
-    const moved = steadyUpNext(before, [{ label: "NEXT", at: T + 2 * HOUR + 5 * MINUTE, title: "Jake Channel", detail: "" }]);
+    const moved = steadyUpNext(before, [{ label: "NEXT", at: T + 2 * HOUR + 5 * MINUTE, title: "House Channel", detail: "" }]);
     check("a real change -- a seek -- moves it", moved[0].at === T + 2 * HOUR + 5 * MINUTE, JSON.stringify(moved));
 
     const other = steadyUpNext(before, [{ label: "NEXT", at: T + 2 * HOUR + 12_000, title: "Elvis Radio", detail: "" }]);
@@ -2534,7 +2534,7 @@ function runUpNextChecks () {
     );
     check(
       "a channel relaying the station takes the programme too, matched against the station's own name",
-      describeProgramme({ title: "BBC Radio 4", station: "Jake Channel" }, schedule, "BBC Radio 4").title === "Loose Ends"
+      describeProgramme({ title: "BBC Radio 4", station: "House Channel" }, schedule, "BBC Radio 4").title === "Loose Ends"
     );
 
     const between = parseSchedule("bbc", BBC, Date.parse("2026-09-12T17:00:00Z"));
@@ -2659,15 +2659,15 @@ async function runBoundaryChecks () {
         return true;
       };
 
-      if (url === "/api/v1/channels/jake/now") {
+      if (url === "/api/v1/channels/house/now") {
         return json(nowDoc());
       }
 
-      if (url === "/api/v1/channels/jake/schedule/status") {
+      if (url === "/api/v1/channels/house/schedule/status") {
         return json(statusDoc());
       }
 
-      if (url === "/api/v1/channels/jake/plan") {
+      if (url === "/api/v1/channels/house/plan") {
         return json({ custom: true, plan: { version: 1, blocks: [{ id: "general", default: true, enter: {}, exit: {} }] } });
       }
 
@@ -2678,18 +2678,18 @@ async function runBoundaryChecks () {
   const config = { baseUrl: `http://127.0.0.1:${port}`, token: "test-token", deviceId: "", timeoutMs: 2000, schedules: {} };
 
   const count = (url) => served.filter((u) => u === url).length;
-  const NOW_URL = "/api/v1/channels/jake/now";
-  const STATUS_URL = "/api/v1/channels/jake/schedule/status";
+  const NOW_URL = "/api/v1/channels/house/now";
+  const STATUS_URL = "/api/v1/channels/house/schedule/status";
 
   /* A card for a relayed station on the channel. */
-  const card = { source: "channel", sourceId: "jake", key: ["channel", "Jake Channel", "KRCC", "", ""].join("\u0000"), title: "KRCC", station: "Jake Channel" };
+  const card = { source: "channel", sourceId: "house", key: ["channel", "House Channel", "WXYZ", "", ""].join("\u0000"), title: "WXYZ", station: "House Channel" };
 
   {
     /* A relay that ends twenty seconds from now, by samo's word. */
     const started = Date.now() - 40 * 60 * SECOND;
     nowDoc = () => ({
-      channelId: "jake",
-      current: { title: "KRCC", live: true, durationSeconds: 0, itemRef: "station:krcc" },
+      channelId: "house",
+      current: { title: "WXYZ", live: true, durationSeconds: 0, itemRef: "station:wxyz" },
       startedAt: new Date(started).toISOString(),
       endsAt: new Date(Date.now() + 20 * SECOND).toISOString()
     });
@@ -2730,8 +2730,8 @@ async function runBoundaryChecks () {
     /* A samo old enough not to say when a relay ends: remembered the full minute, as before. */
     served.length = 0;
     nowDoc = () => ({
-      channelId: "jake",
-      current: { title: "KRCC", live: true, durationSeconds: 0, itemRef: "station:krcc" },
+      channelId: "house",
+      current: { title: "WXYZ", live: true, durationSeconds: 0, itemRef: "station:wxyz" },
       startedAt: new Date(Date.now() - 40 * 60 * SECOND).toISOString()
     });
 
@@ -2752,7 +2752,7 @@ async function runBoundaryChecks () {
     /* A measured episode from that same old samo: its arithmetic end bounds the memory too. */
     served.length = 0;
     nowDoc = () => ({
-      channelId: "jake",
+      channelId: "house",
       current: { title: "Ep 12", durationSeconds: 1800, itemRef: "episode:e12" },
       startedAt: new Date(Date.now() - 1800 * SECOND + 15 * SECOND).toISOString()
     });
@@ -2775,7 +2775,7 @@ async function runBoundaryChecks () {
     /* The streamer still on an item past the end it stated: asked again each poll, at the floor. */
     served.length = 0;
     nowDoc = () => ({
-      channelId: "jake",
+      channelId: "house",
       current: { title: "Ep 12", durationSeconds: 1800, itemRef: "episode:e12" },
       startedAt: new Date(Date.now() - 1900 * SECOND).toISOString(),
       endsAt: new Date(Date.now() - 100 * SECOND).toISOString()
@@ -2814,10 +2814,10 @@ async function runBoundaryChecks () {
         planSource: "custom",
         blockId: "general",
         blockLabel: "General rotation",
-        nextAnchor: { blockId: "slot-krcc", label: "KRCC", start: new Date(Date.now() + 15 * SECOND).toISOString(), at: "08:00", in: "0s", policy: "startImmediately" }
+        nextAnchor: { blockId: "slot-wxyz", label: "WXYZ", start: new Date(Date.now() + 15 * SECOND).toISOString(), at: "08:00", in: "0s", policy: "startImmediately" }
       }
     });
-    nowDoc = () => ({ channelId: "jake", current: { title: "Bad Guy", durationSeconds: 194 }, startedAt: new Date().toISOString() });
+    nowDoc = () => ({ channelId: "house", current: { title: "Bad Guy", durationSeconds: 194 }, startedAt: new Date().toISOString() });
 
     let tick = 0;
     const base = Date.now();
@@ -2842,8 +2842,8 @@ async function runBoundaryChecks () {
     );
     check(
       "the plan, which no boundary moves, is still asked for once",
-      count("/api/v1/channels/jake/plan") === 1,
-      `${count("/api/v1/channels/jake/plan")} request(s)`
+      count("/api/v1/channels/house/plan") === 1,
+      `${count("/api/v1/channels/house/plan")} request(s)`
     );
 
     /* No appointment in sight: the status lives its minute. */
@@ -2877,9 +2877,9 @@ async function runUpNextFetchChecks () {
   const NOW = Date.now();
   const inHours = (h) => new Date(NOW + h * 60 * 60 * 1000).toISOString();
 
-  /* What samo says about Jake Channel's programme this afternoon. */
+  /* What samo says about House Channel's programme this afternoon. */
   const programme = {
-    "/api/v1/channels/jake/schedule/status": {
+    "/api/v1/channels/house/schedule/status": {
       timezone: "America/Denver",
       now: new Date(NOW).toISOString(),
       minuteOfDay: 14 * 60 + 30,
@@ -2890,7 +2890,7 @@ async function runUpNextFetchChecks () {
         nextAnchor: { blockId: "music-hour", label: "Music hour", start: inHours(2.5), at: "17:00", in: "2h30m", policy: "makeNext" }
       }
     },
-    "/api/v1/channels/jake/plan": {
+    "/api/v1/channels/house/plan": {
       custom: true,
       plan: { version: 1, blocks: [{ id: "general", label: "General rotation", default: true, enter: {}, exit: {} }, { id: "music-hour", label: "Music hour", enter: { at: "17:00", days: "*", hard: true }, exit: { at: "18:00" } }] }
     }
@@ -2909,7 +2909,7 @@ async function runUpNextFetchChecks () {
       deviceName: "Living Room",
       mode: "channel",
       status: "playing",
-      channel: { id: "jake", kind: "channel", name: "Jake Channel", title: "Bad Guy", artist: "Billie Eilish" },
+      channel: { id: "house", kind: "channel", name: "House Channel", title: "Bad Guy", artist: "Billie Eilish" },
       output: { backend: "alsa", open: true },
       server: { paired: true }
     }
@@ -2917,7 +2917,7 @@ async function runUpNextFetchChecks () {
 
   /* What the channel owes, and the shows it draws from; both can change under the wall. */
   let owedDoc = [
-    { sourceId: "src-rogan", itemRef: "episode:e-rogan", title: "JRE #2214", tier: "S", state: "pending" },
+    { sourceId: "src-fieldnotes", itemRef: "episode:e-fieldnotes", title: "Field Notes #214", tier: "S", state: "pending" },
     { sourceId: "src-radiolab", itemRef: "episode:e-radiolab", title: "The Cataclysm Sentence", tier: "A", state: "pending" },
     { sourceId: "src-nocover", itemRef: "episode:e-nc", title: "No picture", tier: "C", state: "pending" },
     /*
@@ -2930,7 +2930,7 @@ async function runUpNextFetchChecks () {
       held: { rule: "itemSeparation", reason: "this item aired 2h13m ago, needs 8h0m apart" } }
   ];
   let sourcesDoc = [
-    { id: "src-rogan", label: "The Joe Rogan Experience", config: { podcastId: "pod-rogan" } },
+    { id: "src-fieldnotes", label: "The Field Notes Weekly", config: { podcastId: "pod-fieldnotes" } },
     { id: "src-radiolab", label: "Radiolab", config: { podcastId: "pod-radiolab" } },
     { id: "src-nocover", label: "No Cover Show", config: { podcastId: "pod-nocover" } },
     { id: "src-unlabelled", label: "", config: { podcastId: "pod-darkhorse" } }
@@ -2952,9 +2952,9 @@ async function runUpNextFetchChecks () {
         return json({ items: [{ id: "living-room", name: "Living Room", enabled: true, state: box.state }], total: 1 });
       }
 
-      if (url === "/api/v1/channels/jake/now") {
+      if (url === "/api/v1/channels/house/now") {
         return json({
-          channelId: "jake",
+          channelId: "house",
           current: { title: "Bad Guy", artist: "Billie Eilish", itemRef: "track:t-77", durationSeconds: 194 },
           startedAt: new Date(NOW - 60 * 1000).toISOString()
         });
@@ -2968,15 +2968,15 @@ async function runUpNextFetchChecks () {
         return json({ id: "r4", name: "BBC Radio 4", streamUrl: "http://stream.live.vc.bbcmedia.co.uk/bbc_radio_fourfm", nowPlaying: { title: "BBC Radio 4" } });
       }
 
-      if (url === "/api/v1/channels/jake/obligations") {
+      if (url === "/api/v1/channels/house/obligations") {
         return json({ items: owedDoc, pending: owedDoc.filter((o) => o.state === "pending").length, total: owedDoc.length });
       }
 
-      if (url === "/api/v1/channels/jake/sources") {
+      if (url === "/api/v1/channels/house/sources") {
         return json({ items: sourcesDoc, total: sourcesDoc.length });
       }
 
-      if (url === "/api/v1/podcasts/shows/pod-rogan/cover" || url === "/api/v1/podcasts/shows/pod-radiolab/cover" || url === "/api/v1/podcasts/shows/pod-new/cover" || url === "/api/v1/podcasts/shows/pod-darkhorse/cover") {
+      if (url === "/api/v1/podcasts/shows/pod-fieldnotes/cover" || url === "/api/v1/podcasts/shows/pod-radiolab/cover" || url === "/api/v1/podcasts/shows/pod-new/cover" || url === "/api/v1/podcasts/shows/pod-darkhorse/cover") {
         res.writeHead(200, { "content-type": "image/png" });
         res.end(PNG);
         return true;
@@ -3043,7 +3043,7 @@ async function runUpNextFetchChecks () {
   check(
     "a channel card carries the episodes it owes, covers and all, in samo's order",
     first && first.due && first.due.pending === 4 && first.due.tiles.length === 4 &&
-      first.due.tiles[0].show === "The Joe Rogan Experience" && tilePng(first.due.tiles[0]) &&
+      first.due.tiles[0].show === "The Field Notes Weekly" && tilePng(first.due.tiles[0]) &&
       tilePng(first.due.tiles[1]),
     JSON.stringify(first && first.due && first.due.tiles.map((t) => [t.show, t.artwork]))
   );
@@ -3054,7 +3054,7 @@ async function runUpNextFetchChecks () {
   );
   check(
     "covers are asked for at the smallest rung of samo's ladder",
-    requests.includes("/api/v1/podcasts/shows/pod-rogan/cover?width=64"),
+    requests.includes("/api/v1/podcasts/shows/pod-fieldnotes/cover?width=64"),
     requests.filter((u) => u.includes("/cover")).join(" ")
   );
   check(
@@ -3071,12 +3071,12 @@ async function runUpNextFetchChecks () {
   );
   check(
     "the programme is read from the schedule status and the plan",
-    requests.includes("/api/v1/channels/jake/schedule/status") && requests.includes("/api/v1/channels/jake/plan"),
+    requests.includes("/api/v1/channels/house/schedule/status") && requests.includes("/api/v1/channels/house/plan"),
     requests.join(" ")
   );
   check(
     "the channel's now-playing is asked for once, and shared with the album lookup",
-    requests.filter((url) => url === "/api/v1/channels/jake/now").length === 1 && first.album === "When We All Fall Asleep, Where Do We Go?",
+    requests.filter((url) => url === "/api/v1/channels/house/now").length === 1 && first.album === "When We All Fall Asleep, Where Do We Go?",
     requests.join(" ")
   );
 
@@ -3097,7 +3097,7 @@ async function runUpNextFetchChecks () {
    */
   owedDoc = [{ sourceId: "src-new", itemRef: "episode:e-new", title: "First ever episode", tier: "S", state: "pending" }, ...owedDoc];
   sourcesDoc = [...sourcesDoc, { id: "src-new", label: "Brand New Show", config: { podcastId: "pod-new" } }];
-  programmes.set("obligations:jake", { value: null }, { retryAfterMs: 1 });   /* the minute is up */
+  programmes.set("obligations:house", { value: null }, { retryAfterMs: 1 });   /* the minute is up */
   await new Promise((resolve) => setTimeout(resolve, 5));
 
   mark = requests.length;
@@ -3106,7 +3106,7 @@ async function runUpNextFetchChecks () {
   check(
     "a new show's first episode arrives at the front with its name and cover, the sources re-read for it",
     dropped.due.tiles[0].show === "Brand New Show" && tilePng(dropped.due.tiles[0]) && dropped.due.pending === 5 &&
-      requests.slice(mark).filter((u) => u === "/api/v1/channels/jake/sources").length === 1,
+      requests.slice(mark).filter((u) => u === "/api/v1/channels/house/sources").length === 1,
     JSON.stringify([dropped.due.tiles[0], requests.slice(mark)])
   );
 
@@ -3182,7 +3182,7 @@ async function runUpNextFetchChecks () {
       { ref: "track:t-2", title: "Bury a Friend", subtitle: "Billie Eilish · When We All Fall Asleep", kind: "track" }
     ],
     queueIndex: 0,
-    defaultStation: { kind: "channel", id: "jake", name: "Jake Channel" },
+    defaultStation: { kind: "channel", id: "house", name: "House Channel" },
     output: { backend: "alsa", open: true },
     server: { paired: true }
   };
@@ -3206,7 +3206,7 @@ async function runUpNextFetchChecks () {
  * browser sends NOW_PLAYING_CONFIG once, when its page loads; a helper that
  * waited for it came back from a restart idle, and the wall kept whatever card
  * it had last been sent. That is what `apt upgrade` did on 2026-09-10 -- twelve
- * hours of the same Keane song.
+ * hours of the same song.
  */
 async function runHelperChecks () {
   console.log("\nNow Playing helper checks\n");
@@ -3216,9 +3216,9 @@ async function runHelperChecks () {
     mode: "channel",
     status: "playing",
     channel: {
-      id: "jake",
+      id: "house",
       kind: "channel",
-      name: "Jake Channel",
+      name: "House Channel",
       title: "Bad Guy",
       artist: "Billie Eilish",
       sourceLabel: "Evening rotation"

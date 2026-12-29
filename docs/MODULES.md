@@ -9,13 +9,13 @@ The `NowPlaying` module shows what samo-radio — the headless player on this sa
 box, wired into the line-out — is putting through the speakers.
 
 The point of it is that **the station name is not the answer**. A card reading
-"Jake Channel" tells you what you already set; what you cannot know without
-asking is what Jake Channel is *playing*. So the track takes the headline and
+"House Channel" tells you what you already set; what you cannot know without
+asking is what House Channel is *playing*. So the track takes the headline and
 the station is demoted to the small line above it:
 
 ```
 ┌─────────────────────────────────────────┐
-│ ▪▪▪  [NOW PLAYING]       JAKE CHANNEL   │
+│ ▪▪▪  [NOW PLAYING]       HOUSE CHANNEL  │
 │ ▪▪▪  Bad Guy                            │
 │ ▪▪▪  Billie Eilish // When We All Fall… │
 └─────────────────────────────────────────┘
@@ -30,8 +30,8 @@ it gives way first — it is on the cover already — and the release is never
 cut. A feed that never dated its episode gets no line rather than a guess.
 
 ```
-│ ▪▪▪  JRE #2214 - Duncan Trussell        │
-│ ▪▪▪  The Joe Rogan Experi…  POSTED Sep 9│
+│ ▪▪▪  Field Notes #214 - Lighthouses     │
+│ ▪▪▪  The Field Notes Week…  POSTED Sep 9│
 ```
 
 The cover is drawn in colour, as it comes. The wall's chrome is black and
@@ -101,7 +101,7 @@ line; a guess is not.** What that leaves, by source:
   wrong when the moment came.
 - **A cast queue** names the next item. When the queue runs out the device
   tunes back to its default station, so an audiobook's row is not "chapter
-  two" but `NEXT 6:40 PM Jake Channel` — the station comes back when the book
+  two" but `NEXT 6:40 PM House Channel` — the station comes back when the book
   ends. A device with nowhere to go back to reads `ENDS`. A next song three
   minutes off carries no clock; a next item a quarter of an hour off does.
 - **An internet station** knows nothing of its future unless somebody

@@ -524,8 +524,8 @@ Module.register("NowPlaying", {
   /*
    * The small line above the title: what this is, and where it is coming from.
    *
-   * The station belongs here rather than in the headline. Knowing it is Jake
-   * Channel is worth one glance a day; knowing what Jake Channel is playing is
+   * The station belongs here rather than in the headline. Knowing it is House
+   * Channel is worth one glance a day; knowing what House Channel is playing is
    * the reason to look at all, so the track gets the big text and the station
    * gets this.
    */

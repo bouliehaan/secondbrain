@@ -93,7 +93,7 @@
 
 /*
  * By daylight the page is a grey sheet, and a station logo on a plain white
- * field -- KRCC's, for one -- sits on it as a bright white square. Printing
+ * field -- WXYZ's, for one -- sits on it as a bright white square. Printing
  * the image onto the sheet fixes that without inspecting it: multiply makes
  * white take the colour of what is behind it, so a white field disappears
  * into the card, while ink, colour and a real cover come through a shade
@@ -356,7 +356,7 @@ html.solar-light .nowplaying-art img {
  * DUE
  *
  * The episodes the channel owes, as a row of small covers in the order the
- * station means to play them. Small on purpose -- Jake: "quite small so as
+ * station means to play them. Small on purpose: "quite small so as
  * to not take up a lot more room" -- 30px squares, which at wall distance is
  * a colour and a shape, and that is what a cover you know is recognised by.
  * In colour, like the cover in the card, and for the same reason. A show
