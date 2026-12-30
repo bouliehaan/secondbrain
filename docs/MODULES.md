@@ -301,8 +301,15 @@ opens, keeps copies. A laptop looking at the wall over the LAN stores nothing.
 The copies are filed under a hash of each feed's url, never the url, and leave
 out event descriptions. There is nothing to configure.
 
+A deploy should respect that. `scripts/check-calendars.js` exits 1 when the wall
+itself is wrong and 3 when only a feed is down, because undoing a deploy over
+somebody else's outage just restarts the wall again. Run it with `--feeds`
+before replacing a version older than 1.5.0: that one kept no copies, so a feed
+that is down at the restart takes its events with it.
+
 ```bash
 node scripts/check-calendar-memory.js
+node scripts/check-calendar-check.js
 ```
 
 What is left off the line is as deliberate as what is on it. A source with no

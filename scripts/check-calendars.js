@@ -15,8 +15,13 @@
  * Checked here in that order: the urls are real, they fetch, and something is
  * actually fetching them.
  *
- * Usage: node check-calendars.js [--show-urls] [config.js]
- * Exits non-zero if the wall is not syncing.
+ * Usage: node check-calendars.js [--feeds] [--show-urls] [config.js]
+ *
+ * Exits 1 when the wall is at fault, and 3 when all that is wrong is a feed
+ * that is not answering. The two need opposite things from a deploy: the first
+ * is worth undoing, the second is not, and undoing it restarts the wall a
+ * second time while the feed is still down. --feeds stops after asking the
+ * feeds, for use before a deploy, and gives a slow or restarting one three tries.
  *
  * The config argument is for checking a candidate before installing it; by
  * default it reads the one the mirror is running.
@@ -36,9 +41,14 @@ const CONFIG = process.argv.slice(2).find((arg) => !arg.startsWith("--") && arg 
   ?? DEFAULT_CONFIG;
 const UNIT = "magicmirror";
 const PLACEHOLDER = /REDACTED_PRIVATE_PATH|CHANGEME/;
-const FETCH_TIMEOUT_MS = 20000;
+const FETCH_TIMEOUT_MS = 60000;
+
+const FEED_DOWN = 3;
 
 const showUrls = process.argv.includes("--show-urls");
+const feedsOnly = process.argv.includes("--feeds");
+const TRIES = feedsOnly ? 3 : 1;
+const RETRY_AFTER_MS = 10000;
 
 // Optional: without it the fetch check still works, it just cannot say what is
 // in the feed.
@@ -73,6 +83,33 @@ function display (url) {
 function maskUrls (line) {
   if (showUrls) return line;
   return line.replace(/https?:\/\/\S+/g, (url) => display(url));
+}
+
+/**
+ * One feed, asked up to TRIES times.
+ * @param {string} url the calendar url
+ * @returns {Promise<{status: string, text: string|null}>} what it said; text is null when it is down
+ */
+async function ask (url) {
+  let status = "";
+
+  for (let i = 1; i <= TRIES; i += 1) {
+    if (i > 1) await new Promise((resolve) => setTimeout(resolve, RETRY_AFTER_MS));
+
+    try {
+      const response = await fetch(url, {
+        redirect: "follow",
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
+      });
+
+      status = `HTTP ${response.status}`;
+      if (response.ok) return { status, text: await response.text() };
+    } catch (error) {
+      status = `failed — ${error.message}`;
+    }
+  }
+
+  return { status, text: null };
 }
 
 /**
@@ -261,7 +298,9 @@ function ago (when) {
  * @returns {Promise<number>} process exit code
  */
 async function main () {
+  /* What the wall got wrong, and what somebody else's server did. */
   const problems = [];
+  const feedsDown = [];
 
   // -------------------------------------------------------------------------
   // 1. The urls the mirror is actually configured with
@@ -309,30 +348,25 @@ async function main () {
   for (const cal of calendars) {
     if (!cal.url) continue;
 
-    let status;
+    let { status, text } = await ask(cal.url);
 
-    try {
-      const response = await fetch(cal.url, {
-        redirect: "follow",
-        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
-      });
-
-      status = `HTTP ${response.status}`;
-
-      if (!response.ok) {
-        problems.push(`${cal.name}: ${status}`);
-      } else if (ical) {
-        const events = eventsToday(await response.text());
+    if (text === null) {
+      feedsDown.push(`${cal.name}: ${status}`);
+    } else if (ical) {
+      try {
+        const events = eventsToday(text);
         status += `, ${events.length} event(s) today`;
         today.push(...events.map((event) => ({ ...event, calendar: cal.name })));
+      } catch (error) {
+        status += `, not a calendar — ${error.message}`;
+        feedsDown.push(`${cal.name}: ${status}`);
       }
-    } catch (error) {
-      status = `failed — ${error.message}`;
-      problems.push(`${cal.name}: ${status}`);
     }
 
     console.log(`  ${String(cal.name).padEnd(14)} ${status}`);
   }
+
+  if (feedsOnly) return problems.length > 0 ? 1 : feedsDown.length > 0 ? FEED_DOWN : 0;
 
   // What the wall ought to be showing right now. Comparing this against the
   // wall is the whole point: everything above can pass while the display sits
@@ -408,6 +442,13 @@ async function main () {
     console.log("NOT SYNCING:");
     for (const problem of problems) console.log(`  - ${problem}`);
     return 1;
+  }
+
+  if (feedsDown.length > 0) {
+    console.log("The wall is fine; these feeds are not answering it:");
+    for (const feed of feedsDown) console.log(`  - ${feed}`);
+    console.log("It keeps showing the last copy of each and picks them up when they return.");
+    return FEED_DOWN;
   }
 
   console.log("Calendar sync looks healthy.");
